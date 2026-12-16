@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Glasshouse of Stolen Seasons</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #14352a; font-family: Georgia, "Times New Roman", serif;
+         color: #fdf6e0; overflow: hidden; }
+  #stage { width: 1024px; height: 640px; margin: 0 auto; position: relative;
+           background: linear-gradient(180deg, #1d4a38, #14352a 70%); }
+  header { display: flex; align-items: center; gap: 14px; padding: 8px 16px 2px; }
+  h1 { font-size: 22.5px; letter-spacing: .5px; color: #ffe9a8; white-space: nowrap; }
+  .chip { background: #fdf6e0; color: #24402f; border-radius: 8px; padding: 3px 10px;
+          font-family: system-ui, sans-serif; font-weight: 700; font-size: 13.5px;
+          white-space: nowrap; }
+  .chip b { color: #b3125f; }
+  #headline { margin: 4px 16px 6px; background: #fdf6e0; color: #24402f;
+              border-radius: 10px; padding: 6px 14px; font-size: 17.5px; font-weight: 700;
+              display: flex; justify-content: space-between; gap: 12px; }
+  #headline .loss { color: #b3125f; }
+  #headline .rival { color: #8a4b00; white-space: nowrap; }
+  #panels { display: flex; gap: 12px; padding: 0 16px; }
+  .panelWrap { position: relative; }
+  .panelTag { position: absolute; top: 8px; left: 10px; z-index: 2;
+              background: rgba(20,53,42,.88); color: #ffe9a8; border-radius: 7px;
+              padding: 3px 10px; font-family: system-ui, sans-serif;
+              font-weight: 800; font-size: 15px; letter-spacing: 1px; }
+  canvas.panel { display: block; border: 4px solid #d9b45b; border-radius: 12px;
+                 cursor: crosshair; background: #eaf7d9; }
+  #counter { position: absolute; top: 8px; right: 10px; z-index: 2;
+             background: #b3125f; color: #fff; border-radius: 999px;
+             padding: 4px 13px; font-family: system-ui, sans-serif;
+             font-weight: 800; font-size: 16px; }
+  #bottom { display: flex; gap: 10px; padding: 8px 16px 0; align-items: stretch; }
+  .cand { flex: 1.15; position: relative; background: #fdf6e0; color: #24402f;
+          border: 3px solid #d9b45b; border-radius: 10px; padding: 5px 10px;
+          cursor: pointer; text-align: left; font-family: inherit; }
+  .cand .num { display: inline-block; background: #1d6a4a; color: #fff;
+               border-radius: 50%; width: 24px; height: 24px; text-align: center;
+               line-height: 24px; font-family: system-ui, sans-serif; font-weight: 800; }
+  .cand .name { font-size: 16.5px; font-weight: 700; margin-left: 6px; }
+  .cand .sub { display: block; font-family: system-ui, sans-serif; font-size: 13px;
+               color: #5a6b5a; margin-top: 2px; }
+  .cand.out { opacity: .55; }
+  .cand .stamp { position: absolute; right: 6px; bottom: 6px; transform: rotate(-9deg);
+                 border: 3px solid #b3125f; color: #b3125f; border-radius: 6px;
+                 padding: 1px 7px; font-family: system-ui, sans-serif;
+                 font-weight: 900; font-size: 14px; letter-spacing: 1px; }
+  .tool { background: #245c44; color: #fdf6e0; border: 2px solid #d9b45b;
+          border-radius: 10px; padding: 5px 10px; cursor: pointer;
+          font-family: system-ui, sans-serif; font-weight: 700; font-size: 14px;
+          text-align: left; }
+  .tool small { display: block; color: #ffe9a8; font-size: 12.5px; }
+  #footer { display: flex; justify-content: space-between; gap: 12px;
+            padding: 6px 16px 0; font-family: system-ui, sans-serif;
+            font-size: 14.5px; color: #d9ecc8; }
+  #lastFind b { color: #ff8fb8; letter-spacing: 1px; }
+  #overlay { position: absolute; inset: 104px 16px 104px; z-index: 4; background: #fdf6e0;
+             color: #24402f; border: 4px solid #d9b45b; border-radius: 14px;
+             padding: 14px 20px; display: none; overflow: hidden; }
+  #overlay h2 { font-size: 25px; margin-bottom: 6px; }
+  #overlay .grid { display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px;
+                   font-family: system-ui, sans-serif; font-size: 11.5px; }
+  #overlay .cell { background: #e4f0d2; border: 1.5px solid #9db98a; border-radius: 6px;
+                   padding: 3px 5px; line-height: 1.25; }
+  #overlay .cell b { display: block; font-size: 12px; }
+  #overlay table { border-collapse: collapse; font-family: system-ui, sans-serif;
+                   font-size: 13.5px; }
+  #overlay td, #overlay th { border: 1.5px solid #9db98a; padding: 2.5px 9px; text-align: left; }
+  #toast { position: absolute; left: 50%; top: 46%; transform: translate(-50%,-50%);
+           background: rgba(20,53,42,.94); border: 3px solid #d9b45b; color: #fdf6e0;
+           border-radius: 14px; padding: 16px 26px; font-size: 22px; font-weight: 700;
+           display: none; text-align: center; z-index: 5; max-width: 760px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <header>
+    <h1>THE GLASSHOUSE OF STOLEN SEASONS</h1>
+    <span class="chip" id="where"></span>
+    <span class="chip">Purse <b id="score"></b></span>
+    <span class="chip" id="clock"></span>
+  </header>
+  <div id="headline">
+    <span>Graft the true cultivar <span style="color:#1d6a4a">+1,950</span> —
+      a wrong graft <span class="loss">−1,150</span>. Read the 12 tells first:
+      blind grafting loses 117 a bench.</span>
+    <span class="rival" id="rival"></span>
+  </div>
+  <div id="panels">
+    <div class="panelWrap">
+      <span class="panelTag">1893 PLATE</span>
+      <canvas class="panel" id="left" width="460" height="380"></canvas>
+    </div>
+    <div class="panelWrap">
+      <span class="panelTag">GLASSHOUSE TODAY</span>
+      <span id="counter"></span>
+      <canvas class="panel" id="right" width="460" height="380"></canvas>
+    </div>
+  </div>
+  <div id="bottom"></div>
+  <div id="footer">
+    <span id="lastFind"></span>
+    <span>324 scenes · 3,888 differences · 1,296 decoys · 36 classes ×108 · 324 proven ·
+      keys 1/2/3 graft · L lens · B botanist · F foreman · M atlas · P proof · → next</span>
+  </div>
+  <div id="overlay"></div>
+  <div id="toast"></div>
+</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
